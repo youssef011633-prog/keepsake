@@ -384,7 +384,7 @@
       font: 400 clamp(30px, 7.6vw, 48px)/1.12 var(--display);
     }
 
-    .countdown {
+    .countdown { opacity: 0; transition: opacity .45s ease;
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px;
@@ -1124,14 +1124,14 @@
     <section class="hero">
       <div class="hero-top">
         <span class="eyebrow">A keepsake letter</span>
-        <h1><span id="recipientName">My Love</span></h1>
+        <h1><span id="recipientName">Amara</span></h1>
         <p class="hero-subtitle">Across every mile, you are still my favourite.</p>
       </div>
 
       <div class="hero-bottom">
         <div class="hero-from">
           <small>Written by</small>
-          <strong id="heroSender">Your Person</strong>
+          <strong id="heroSender">Daniel</strong>
         </div>
         <div class="scroll-cue">
           Scroll
@@ -1143,10 +1143,10 @@
     <div class="ornament-divider" aria-hidden="true"><span class="orn-diamond"></span></div>
 
     <section class="countdown-section" id="countdownSection">
-      <span class="eyebrow" id="countdownLabel">Until our anniversary</span>
+      <span class="eyebrow" id="countdownLabel">Until I see you</span>
       <h2 class="countdown-heading">Every second brings us closer.</h2>
 
-      <div class="countdown" aria-live="off">
+      <div class="countdown" id="countdown" aria-live="off">
         <div class="time-block"><strong id="days">000</strong><span>Days</span></div>
         <div class="time-block"><strong id="hours">00</strong><span>Hours</span></div>
         <div class="time-block"><strong id="minutes">00</strong><span>Minutes</span></div>
@@ -1240,7 +1240,7 @@
         <div class="message-content" id="messageContent"></div>
         <div class="paper-signoff">
           Always yours,
-          <span class="paper-sender" id="letterSender">Your Person</span>
+          <span class="paper-sender" id="letterSender">Daniel</span>
           <svg class="heart" viewBox="0 0 24 24" aria-label="Heart">
             <path d="M12 20.2S3.8 15.1 3.8 8.8a4.2 4.2 0 0 1 7.3-2.7 4.2 4.2 0 0 1 7.3 2.7c0 6.3-6.4 10.7-6.4 10.7Z"/>
           </svg>
@@ -1368,6 +1368,7 @@
       targets.forEach((el) => io.observe(el));
     }
 
+    let countdownRevealed = false;
     function updateCountdown() {
       const target = new Date(CONFIG.date).getTime();
       if (!Number.isFinite(target)) return;
@@ -1382,6 +1383,7 @@
       $("#hours").textContent = String(Math.floor((total % 86400) / 3600)).padStart(2, "0");
       $("#minutes").textContent = String(Math.floor((total % 3600) / 60)).padStart(2, "0");
       $("#seconds").textContent = String(total % 60).padStart(2, "0");
+      if (!countdownRevealed) { countdownRevealed = true; const c = document.getElementById("countdown"); if (c) c.style.opacity = "1"; }
     }
 
     // Ornament: slow hearts drifting up, a few drifting down, behind everything
