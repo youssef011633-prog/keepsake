@@ -1447,6 +1447,8 @@
       if (isOpened) return;
       isOpened = true;
       envelope.classList.add("opening");
+      const hint = document.querySelector(".tap-hint");
+      if (hint) hint.style.display = "none";
       envelope.setAttribute("aria-label", "Letter opened");
       music.load();
 
