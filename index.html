@@ -922,6 +922,72 @@
     .tap-hint::before, .tap-hint::after { background: rgba(197, 167, 123, .5); }
     .intro-caption { color: rgba(201, 189, 180, .78); }
     .intro-inner::after { bottom: -14px; height: 34px; opacity: .9; }
+
+    /* =========================================================
+       13. CRAFT PASS - wax, entrance, motion, ornament
+       ========================================================= */
+    /* --- wax seal --- */
+    .seal{position:absolute;z-index:10;left:50%;top:56%;width:74px;height:74px;
+      transform:translate(-50%,-50%) rotate(-4deg);display:grid;place-items:center;
+      background:none;border:0;border-radius:0;box-shadow:none;}
+    .seal .seal-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:none;}
+    .seal-initial{position:relative;z-index:2;font-family:Georgia,serif;font-size:30px;font-weight:600;
+      line-height:1;transform:translateY(1px);color:#4a1c27;
+      text-shadow:0 -1px 1px rgba(22,7,11,.9),0 1px .8px rgba(232,182,190,.42);opacity:.95;}
+
+    /* --- hero entrance: lands once, after the envelope opens --- */
+    #recipientName{display:inline-block;}
+    body.opened .hero-top .eyebrow{animation:subtleSettle .9s cubic-bezier(.19,1,.22,1) .35s both;}
+    body.opened #recipientName{animation:nameUnveil 1.15s cubic-bezier(.19,1,.22,1) .5s both;}
+    body.opened .hero-subtitle{animation:subtleSettle 1s cubic-bezier(.19,1,.22,1) .95s both;}
+    body.opened .hero-from{animation:subtleSettle 1s cubic-bezier(.19,1,.22,1) 1.05s both;}
+    body.opened .scroll-cue{animation:subtleSettle 1s cubic-bezier(.19,1,.22,1) 1.2s both;}
+
+    @keyframes nameUnveil{
+      0%{opacity:0;transform:translateY(58%);clip-path:inset(0 0 100% 0);letter-spacing:.15em;}
+      100%{opacity:1;transform:translateY(0);clip-path:inset(-15% -15% -15% -15%);letter-spacing:.02em;}
+    }
+    @keyframes subtleSettle{
+      0%{opacity:0;transform:translateY(12px);}
+      100%{opacity:1;transform:translateY(0);}
+    }
+
+    /* --- photos: alternate rise from below / glide from the right --- */
+    .gallery{overflow-x:clip;}
+    .photo{opacity:0;transition:opacity .85s ease,transform 1s cubic-bezier(.22,1,.36,1);}
+    .photo:nth-child(odd){transform:translate3d(0,38px,0);}
+    .photo:nth-child(even){transform:translate3d(42px,10px,0);}
+    .photo.revealed{opacity:1;transform:translate3d(0,0,0);}
+    .photo-taped{transform:rotate(-2deg) translate3d(0,38px,0);}
+    .photo-taped.revealed{transform:rotate(-2deg) translate3d(0,0,0);}
+
+    /* --- ornament --- */
+    .ornament-divider{display:flex;align-items:center;justify-content:center;gap:14px;
+      width:min(78%,420px);margin:0 auto;color:rgba(197,167,123,.85);}
+    .ornament-divider::before,.ornament-divider::after{content:"";height:1px;flex:1;
+      background:linear-gradient(90deg,transparent,rgba(197,167,123,.55));}
+    .ornament-divider::after{transform:rotate(180deg);}
+    .orn-diamond{width:7px;height:7px;transform:rotate(45deg);
+      border:1px solid rgba(197,167,123,.75);background:rgba(197,167,123,.12);}
+
+    .gallery-section{
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23c5a77b' stroke-opacity='0.055' stroke-width='0.8'%3E%3Cpath d='M32 6c4 7 9 12 16 16-7 4-12 9-16 16-4-7-9-12-16-16 7-4 12-9 16-16z'/%3E%3Ccircle cx='32' cy='22' r='1.8'/%3E%3C/g%3E%3C/svg%3E");
+      background-size:80px 80px;
+    }
+
+    .paper-corner{position:absolute;width:18px;height:18px;pointer-events:none;
+      border-color:rgba(197,167,123,.55);border-style:solid;border-width:0;}
+    .paper-corner.tl{top:18px;left:18px;border-top-width:1px;border-left-width:1px;}
+    .paper-corner.tr{top:18px;right:18px;border-top-width:1px;border-right-width:1px;}
+    .paper-corner.bl{bottom:18px;left:18px;border-bottom-width:1px;border-left-width:1px;}
+    .paper-corner.br{bottom:18px;right:18px;border-bottom-width:1px;border-right-width:1px;}
+
+    @media (prefers-reduced-motion: reduce){
+      body.opened .hero-top .eyebrow,body.opened #recipientName,body.opened .hero-subtitle,
+      body.opened .hero-from,body.opened .scroll-cue{animation:none;opacity:1;transform:none;clip-path:none;}
+      .photo,.photo:nth-child(odd),.photo:nth-child(even){opacity:1;transform:none;transition:none;}
+      .photo-taped{transform:rotate(-2deg);}
+    }
   </style>
 </head>
 <body class="locked">
@@ -941,6 +1007,34 @@
         <span class="envelope-pocket-b" aria-hidden="true"></span>
         <span class="envelope-flap" aria-hidden="true"></span>
         <span class="seal" aria-hidden="true">
+          <svg viewBox="0 0 100 100" class="seal-svg" aria-hidden="true">
+          <defs>
+            <radialGradient id="mWaxBody" cx="34%" cy="26%" r="76%">
+              <stop offset="0%" stop-color="#b9737f"/><stop offset="38%" stop-color="#8f4a5a"/>
+              <stop offset="72%" stop-color="#743543"/><stop offset="100%" stop-color="#4a1f2b"/>
+            </radialGradient>
+            <radialGradient id="mWaxWell" cx="64%" cy="70%" r="62%">
+              <stop offset="0%" stop-color="#a05c6c"/><stop offset="60%" stop-color="#6d3140"/>
+              <stop offset="100%" stop-color="#3d1922"/>
+            </radialGradient>
+            <radialGradient id="mSheen" cx="30%" cy="22%" r="55%">
+              <stop offset="0%" stop-color="#ffd9d2" stop-opacity=".42"/>
+              <stop offset="100%" stop-color="#ffd9d2" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="mShadow" x="-25%" y="-25%" width="150%" height="150%">
+              <feDropShadow dx="0" dy="3.4" stdDeviation="2.6" flood-color="#1b0b10" flood-opacity=".5"/>
+            </filter>
+          </defs>
+          <path filter="url(#mShadow)" d="M94.4,50.0 C94.8,57.8 92.1,67.2 88.0,74.4 C83.9,81.6 77.2,90.2 69.8,93.4 C62.5,96.7 51.9,95.6 43.7,94.0 C35.5,92.4 26.9,89.0 20.7,83.8 C14.5,78.6 8.4,70.4 6.5,62.8 C4.6,55.1 6.9,45.8 9.3,38.0 C11.6,30.3 15.0,21.7 20.7,16.2 C26.4,10.6 35.4,6.3 43.5,4.8 C51.6,3.4 62.5,3.7 69.4,7.4 C76.4,11.2 81.0,20.3 85.1,27.4 C89.3,34.5 93.9,42.2 94.4,50.0 Z" fill="url(#mWaxBody)"/>
+          <path d="M94.4,50.0 C94.8,57.8 92.1,67.2 88.0,74.4 C83.9,81.6 77.2,90.2 69.8,93.4 C62.5,96.7 51.9,95.6 43.7,94.0 C35.5,92.4 26.9,89.0 20.7,83.8 C14.5,78.6 8.4,70.4 6.5,62.8 C4.6,55.1 6.9,45.8 9.3,38.0 C11.6,30.3 15.0,21.7 20.7,16.2 C26.4,10.6 35.4,6.3 43.5,4.8 C51.6,3.4 62.5,3.7 69.4,7.4 C76.4,11.2 81.0,20.3 85.1,27.4 C89.3,34.5 93.9,42.2 94.4,50.0 Z" fill="none" stroke="#e3ab9c" stroke-opacity=".30" stroke-width="2.4"/>
+          <path d="M94.4,50.0 C94.8,57.8 92.1,67.2 88.0,74.4 C83.9,81.6 77.2,90.2 69.8,93.4 C62.5,96.7 51.9,95.6 43.7,94.0 C35.5,92.4 26.9,89.0 20.7,83.8 C14.5,78.6 8.4,70.4 6.5,62.8 C4.6,55.1 6.9,45.8 9.3,38.0 C11.6,30.3 15.0,21.7 20.7,16.2 C26.4,10.6 35.4,6.3 43.5,4.8 C51.6,3.4 62.5,3.7 69.4,7.4 C76.4,11.2 81.0,20.3 85.1,27.4 C89.3,34.5 93.9,42.2 94.4,50.0 Z" fill="none" stroke="#43161f" stroke-opacity=".45" stroke-width="1" transform="translate(0,0.9) scale(0.985)" transform-origin="50 50"/>
+          <circle cx="50" cy="50" r="31.4" fill="#421b25" opacity=".5"/>
+          <circle cx="50" cy="50" r="30.2" fill="url(#mWaxWell)"/>
+          <circle cx="50" cy="50" r="30.2" fill="none" stroke="#f0bcb4" stroke-opacity=".22" stroke-width="1"/>
+          <circle cx="50.6" cy="50.9" r="28.9" fill="none" stroke="#2b0e15" stroke-opacity=".42" stroke-width="1.1"/>
+          <ellipse cx="33" cy="26" rx="19" ry="12" fill="url(#mSheen)"/>
+          <path d="M25 30 C29 19 39 13 50 12.5" fill="none" stroke="#ffe2da" stroke-opacity=".26" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
           <span class="seal-initial" id="sealInitial">A</span>
         </span>
       </button>
@@ -954,7 +1048,7 @@
       <div class="hero-top">
         <span class="eyebrow">A keepsake letter</span>
         <h1><span id="recipientName">My Love</span></h1>
-        <p class="hero-subtitle">In a world full of moments, you are still my favourite.</p>
+        <p class="hero-subtitle">Across every mile, you are still my favourite.</p>
       </div>
 
       <div class="hero-bottom">
@@ -968,6 +1062,8 @@
         </div>
       </div>
     </section>
+
+    <div class="ornament-divider" aria-hidden="true"><span class="orn-diamond"></span></div>
 
     <section class="countdown-section" id="countdownSection">
       <span class="eyebrow" id="countdownLabel">Until our anniversary</span>
@@ -1050,6 +1146,8 @@
       <p class="gallery-end">The best parts of life have your name in them.</p>
     </section>
 
+    <div class="ornament-divider" aria-hidden="true"><span class="orn-diamond"></span></div>
+
     <section class="message-section">
       <header class="message-intro">
         <span class="eyebrow">In ink</span>
@@ -1057,6 +1155,10 @@
       </header>
 
       <article class="paper">
+        <span class="paper-corner tl" aria-hidden="true"></span>
+        <span class="paper-corner tr" aria-hidden="true"></span>
+        <span class="paper-corner bl" aria-hidden="true"></span>
+        <span class="paper-corner br" aria-hidden="true"></span>
         <div class="paper-date" id="letterDate"></div>
         <div class="message-content" id="messageContent"></div>
         <div class="paper-signoff">
@@ -1100,8 +1202,8 @@
     const CONFIG = {
       recipient: "Amara",
       sender: "Daniel",
-      date: "2027-06-14T00:00:00+02:00",
-      countdownLabel: "Until our anniversary",
+      date: "2027-01-08T18:00:00+02:00",
+      countdownLabel: "Until I see you",
       message: [
         "I don't think I could ever find enough words to explain what you mean to me, but I want to try.",
         "Somewhere between all the ordinary days, the little conversations, the laughter and the quiet moments, you became one of the most beautiful parts of my life.",
@@ -1274,6 +1376,7 @@
       window.setTimeout(() => {
         intro.classList.add("opened");
         page.classList.add("visible");
+        document.body.classList.add("opened");
         document.body.classList.remove("locked");
         musicControl.disabled = false;
         startReveals();
