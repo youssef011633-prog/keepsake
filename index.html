@@ -9,7 +9,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
 
   <style>
     :root {
@@ -938,7 +938,7 @@
     /* --- hero entrance: lands once, after the envelope opens --- */
     #recipientName{display:inline-block;}
     body.opened .hero-top .eyebrow{animation:subtleSettle .9s cubic-bezier(.19,1,.22,1) .35s both;}
-    body.opened #recipientName{animation:nameUnveil 1.15s cubic-bezier(.19,1,.22,1) .5s both;}
+    body.opened #recipientName{animation:none;opacity:1;clip-path:none;}
     body.opened .hero-subtitle{animation:subtleSettle 1s cubic-bezier(.19,1,.22,1) .95s both;}
     body.opened .hero-from{animation:subtleSettle 1s cubic-bezier(.19,1,.22,1) 1.05s both;}
     body.opened .scroll-cue{animation:subtleSettle 1s cubic-bezier(.19,1,.22,1) 1.2s both;}
@@ -988,26 +988,89 @@
       .photo,.photo:nth-child(odd),.photo:nth-child(even){opacity:1;transform:none;transition:none;}
       .photo-taped{transform:rotate(-2deg);}
     }
+
+    /* =========================================================
+       14. ENVELOPE v2 - real paper, back face, staged opening
+       ========================================================= */
+    .envelope-stage{position:relative;width:min(86vw,340px);perspective:1200px;}
+    .envelope{position:relative;display:block;width:100%;aspect-ratio:1.5;padding:0;border:0;background:none;cursor:pointer;
+      transform-style:preserve-3d;transform:rotateX(7deg) rotateZ(-1deg);
+      transition:transform .8s var(--ease);filter:drop-shadow(0 30px 46px rgba(0,0,0,.5));}
+    .envelope:hover,.envelope:focus-visible{transform:rotateX(4deg) rotateZ(-.5deg) translateY(-2px);}
+    .envelope-back{position:absolute;inset:0;border-radius:2px;overflow:hidden;
+      background:linear-gradient(158deg,#f8efe3 0%,#eddfcc 46%,#dac8af 100%);
+      box-shadow:inset 0 0 0 1px rgba(120,92,64,.24),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -24px 40px rgba(146,114,82,.12);}
+    .env-grain{position:absolute;inset:0;background-image:var(--grain);background-size:150px 150px;opacity:.17;mix-blend-mode:multiply;pointer-events:none;z-index:6;}
+    .fold{position:absolute;inset:0;pointer-events:none;}
+    .fold-left{background:linear-gradient(135deg,#faf2e6 0%,#e8d8c3 72%,#d4c0a7 100%);clip-path:polygon(0 0,47.5% 50%,0 100%);}
+    .fold-right{background:linear-gradient(225deg,#f5ecde 0%,#e1d0b9 72%,#ceb99f 100%);clip-path:polygon(100% 0,52.5% 50%,100% 100%);}
+    .fold-bottom{background:linear-gradient(180deg,#f3e7d5 0%,#decbb1 60%,#ccb699 100%);clip-path:polygon(0 100%,50% 51%,100% 100%);
+      box-shadow:inset 0 1px 2px rgba(255,255,255,.55);}
+    .fold-top{position:absolute;inset:0;z-index:3;transform-origin:top center;
+      transition:transform .9s cubic-bezier(.3,.72,.2,1);
+      background:linear-gradient(180deg,#fcf5ea 0%,#f0e1cc 62%,#ddc9ad 100%);clip-path:polygon(0 0,100% 0,50% 47%);
+      filter:drop-shadow(0 3px 4px rgba(120,92,64,.22));}
+    .envelope.opening .fold-top{transform:rotateX(-168deg);}
+    .envelope.sinking{transform:rotateX(7deg) rotateZ(-1deg) translateY(10%) scale(.96);opacity:.25;transition:transform 1s var(--ease),opacity .9s ease;}
+    .intro:has(.envelope.opening) .tap-hint{opacity:0;transition:opacity .3s ease;}
+
+    .envelope-address{position:absolute;inset:0;z-index:5;pointer-events:none;}
+    .address-from{position:absolute;left:7%;top:6%;font:italic 400 14px/1.2 var(--display);color:#5d4739;letter-spacing:.03em;transform:rotate(-1.6deg);}
+    .address-from em,.address-to em{font-style:normal;}
+    .address-to{position:absolute;left:0;right:0;top:66%;text-align:center;
+      font:400 clamp(22px,6.4vw,28px)/1.1 "Pinyon Script",var(--display);color:#4b3327;
+      text-shadow:0 1px 0 rgba(255,255,255,.5);}
+
+    .wax-seal{position:absolute;z-index:7;left:50%;top:47%;width:74px;height:74px;
+      transform:translate(-50%,-50%) rotate(-4deg);display:grid;place-items:center;
+      transition:transform .45s var(--ease),opacity .35s ease;}
+    .wax-seal .seal-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:none;}
+    .wax-monogram{position:relative;z-index:2;font-family:Georgia,serif;font-size:30px;font-weight:600;line-height:1;
+      transform:translateY(1px);color:#4a1c27;text-shadow:0 -1px 1px rgba(22,7,11,.9),0 1px .8px rgba(232,182,190,.42);opacity:.95;}
+    .envelope.opening .wax-seal{transform:translate(-50%,-50%) rotate(14deg) scale(1.35);opacity:0;}
+
+    .letter-card{position:absolute;z-index:9;left:7%;right:7%;top:20%;bottom:24%;
+      background:linear-gradient(180deg,#f8f1e6 0%,#efe4d2 100%);
+      box-shadow:0 26px 60px rgba(0,0,0,.45),inset 0 0 0 1px rgba(120,92,64,.14);
+      border-radius:2px;overflow:hidden;opacity:0;transform:translateY(16%) scale(.96);
+      transition:opacity .55s ease,transform .9s cubic-bezier(.22,1,.36,1);will-change:transform,opacity;pointer-events:none;}
+    .letter-card.rising{opacity:1;transform:translateY(-4%) scale(1);}
+    .letter-card.gone{opacity:0;}
+    .letter-grain{position:absolute;inset:0;background-image:var(--grain);background-size:150px 150px;opacity:.14;mix-blend-mode:multiply;pointer-events:none;}
+    .letter-inner{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+      padding:84px 9% 0;text-align:center;color:#3a2a26;}
+    .letter-eyebrow{font:400 10px/1 var(--body);letter-spacing:.34em;text-transform:uppercase;color:#8a6f5c;}
+    .letter-name{margin:22px 0 0;font:400 clamp(58px,16vw,138px)/.9 var(--display);letter-spacing:-.04em;color:#2f211d;opacity:0;transform:translateY(10px);
+      transition:opacity .8s ease .15s,transform .8s var(--ease) .15s;}
+    .letter-card.named .letter-name{opacity:1;transform:translateY(0);}
+    .letter-rule{width:54px;height:1px;margin:18px 0 0;background:rgba(160,120,86,.45);}
+    .letter-copy{margin:18px 0 0;font:italic 400 15px/1.6 var(--display);color:#5b463a;max-width:22ch;}
+    .letter-signature{margin-top:22px;font:italic 400 13px/1.5 var(--display);color:#6b5445;}
+
+    /* photo treatment: framed, warm, treated */
+    .photo-frame{box-shadow:0 0 0 1px rgba(197,167,123,.20),0 16px 36px rgba(0,0,0,.34);}
+    .photo-frame img{filter:saturate(.94) contrast(1.03);}
+    .photo-caption{letter-spacing:.01em;}
   </style>
 </head>
 <body class="locked">
 
   <div class="intro" id="intro" aria-label="Sealed letter introduction">
-    <div class="intro-inner">
-      <span class="intro-caption">Private keepsake</span>
+    <div class="envelope-stage" id="envelopeStage">
 
-      <button class="envelope" id="envelope" type="button" aria-label="Open your letter">
-        <span class="envelope-base" aria-hidden="true"></span>
-        <span class="letter-preview">
-          <small>For</small>
-          <strong id="envelopeRecipient">My love</strong>
-        </span>
-        <span class="envelope-pocket-l" aria-hidden="true"></span>
-        <span class="envelope-pocket-r" aria-hidden="true"></span>
-        <span class="envelope-pocket-b" aria-hidden="true"></span>
-        <span class="envelope-flap" aria-hidden="true"></span>
-        <span class="seal" aria-hidden="true">
-          <svg viewBox="0 0 100 100" class="seal-svg" aria-hidden="true">
+      <button class="envelope" id="envelope" type="button" aria-label="Open the letter">
+        <div class="envelope-back">
+          <div class="env-grain" aria-hidden="true"></div>
+          <div class="fold fold-left" aria-hidden="true"></div>
+          <div class="fold fold-right" aria-hidden="true"></div>
+          <div class="fold fold-bottom" aria-hidden="true"></div>
+          <div class="fold fold-top" aria-hidden="true"></div>
+          <div class="envelope-address">
+            <span class="address-from">From <em id="fromName">Daniel</em></span>
+            <span class="address-to">To <em id="toName">Amara</em></span>
+          </div>
+          <div class="wax-seal" id="waxSeal" aria-hidden="true">
+            <svg viewBox="0 0 100 100" class="seal-svg" aria-hidden="true">
           <defs>
             <radialGradient id="mWaxBody" cx="34%" cy="26%" r="76%">
               <stop offset="0%" stop-color="#b9737f"/><stop offset="38%" stop-color="#8f4a5a"/>
@@ -1035,12 +1098,24 @@
           <ellipse cx="33" cy="26" rx="19" ry="12" fill="url(#mSheen)"/>
           <path d="M25 30 C29 19 39 13 50 12.5" fill="none" stroke="#ffe2da" stroke-opacity=".26" stroke-width="2.2" stroke-linecap="round"/>
         </svg>
-          <span class="seal-initial" id="sealInitial">A</span>
-        </span>
+            <span class="wax-monogram" id="sealInitial">A</span>
+          </div>
+        </div>
       </button>
 
-      <span class="tap-hint">Tap to unseal</span>
+      <div class="letter-card" id="letterCard" aria-hidden="true">
+        <div class="letter-grain" aria-hidden="true"></div>
+        <div class="letter-inner">
+          <span class="letter-eyebrow">A keepsake letter</span>
+          <h2 class="letter-name" id="letterName">Amara</h2>
+          <div class="letter-rule"></div>
+          <p class="letter-copy">There are things I wanted you to know, and I wanted you to have them in something you could keep.</p>
+          <div class="letter-signature">With love,<br><span id="letterFrom">Daniel</span></div>
+        </div>
+      </div>
     </div>
+
+    <span class="tap-hint">Tap to unseal</span>
   </div>
 
   <main class="page" id="page">
@@ -1244,7 +1319,10 @@
     function applyConfiguration() {
       document.documentElement.style.setProperty("--accent", CONFIG.accent);
       document.title = `Just for You — ${CONFIG.recipient}`;
-      $("#envelopeRecipient").textContent = CONFIG.recipient;
+      const toNameEl=document.getElementById("toName"); if(toNameEl) toNameEl.textContent=CONFIG.recipient;
+      const fromNameEl=document.getElementById("fromName"); if(fromNameEl) fromNameEl.textContent=CONFIG.sender;
+      const letterNameEl=document.getElementById("letterName"); if(letterNameEl) letterNameEl.textContent=CONFIG.recipient;
+      const letterFromEl=document.getElementById("letterFrom"); if(letterFromEl) letterFromEl.textContent=CONFIG.sender;
       const initial = (CONFIG.recipient || "A").trim().charAt(0).toUpperCase();
       const sealEl = document.getElementById("sealInitial");
       if (sealEl) sealEl.textContent = initial;
@@ -1372,16 +1450,50 @@
       envelope.setAttribute("aria-label", "Letter opened");
       music.load();
 
-      const delay = reducedMotion ? 80 : 1050;
+      const letterCard = document.getElementById("letterCard");
+      const base = reducedMotion ? 0 : 1;
+
+      // 1. the letter rises out of the envelope
+      window.setTimeout(() => { letterCard.classList.add("rising"); }, 820 * base);
+
+      // 2. it grows to fill the screen (FLIP, so the paper itself expands)
+      window.setTimeout(() => {
+        const stage = document.getElementById("envelopeStage").getBoundingClientRect();
+        const r = letterCard.getBoundingClientRect();
+        letterCard.style.left = (r.left - stage.left) + "px";
+        letterCard.style.top = (r.top - stage.top) + "px";
+        letterCard.style.right = "auto";
+        letterCard.style.bottom = "auto";
+        letterCard.style.width = r.width + "px";
+        letterCard.style.height = r.height + "px";
+        letterCard.style.transform = "none";
+        envelope.classList.add("sinking");
+        requestAnimationFrame(() => {
+          letterCard.style.transition = "left .95s cubic-bezier(.22,1,.36,1), top .95s cubic-bezier(.22,1,.36,1), width .95s cubic-bezier(.22,1,.36,1), height .95s cubic-bezier(.22,1,.36,1), opacity .6s ease, border-radius .6s ease";
+          letterCard.style.left = (0 - stage.left) + "px";
+          letterCard.style.top = (0 - stage.top) + "px";
+          letterCard.style.width = window.innerWidth + "px";
+          letterCard.style.height = window.innerHeight + "px";
+          letterCard.style.borderRadius = "0px";
+        });
+      }, 1400 * base);
+
+      // 3. her name appears inside the letter
+      window.setTimeout(() => { letterCard.classList.add("named"); }, 1900 * base);
+
+      // 4. the paper dissolves and hands over to the page; the name never moves
       window.setTimeout(() => {
         intro.classList.add("opened");
-        page.classList.add("visible");
         document.body.classList.add("opened");
+        page.classList.add("visible");
         document.body.classList.remove("locked");
         musicControl.disabled = false;
         startReveals();
         playMusic();
-      }, delay);
+        letterCard.classList.add("gone");
+      }, 3400 * base);
+
+      window.setTimeout(() => { letterCard.style.display = "none"; }, 4300 * base);
     }
 
     function showPhoto(index) {
