@@ -1003,6 +1003,9 @@
     .letter-rule{width:54px;height:1px;margin:18px 0 0;background:rgba(160,120,86,.45);}
     .letter-copy{margin:18px 0 0;font:italic 400 15px/1.6 var(--display);color:#5b463a;max-width:22ch;}
     .letter-signature{margin-top:22px;font:italic 400 13px/1.5 var(--display);color:#6b5445;}
+    .letter-foot{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;opacity:.75;}
+    .lf-line{display:block;width:46px;height:1px;background:linear-gradient(90deg,transparent,rgba(160,120,86,.55),transparent);}
+    .lf-gem{display:block;width:7px;height:7px;border:1px solid rgba(160,120,86,.6);transform:rotate(45deg);}
 
     /* photo treatment: framed, warm, treated */
     .photo-frame{box-shadow:0 0 0 1px rgba(197,167,123,.20),0 16px 36px rgba(0,0,0,.34);}
@@ -1099,6 +1102,7 @@
           <div class="letter-rule"></div>
           <p class="letter-copy">There are things I wanted you to know, and I wanted you to have them in something you could keep.</p>
           <div class="letter-signature">With love,<br><span id="letterFrom">Daniel</span></div>
+          <div class="letter-foot" aria-hidden="true"><span class="lf-line"></span><span class="lf-gem"></span><span class="lf-line"></span></div>
         </div>
       </div>
     </div>
