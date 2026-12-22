@@ -189,7 +189,7 @@
       inset: 0;
       z-index: 6;
       transform-origin: top center;
-      transition: transform .72s var(--ease);
+      transition: transform .95s cubic-bezier(.4,0,.2,1) .45s;
     }
 
     .envelope-flap::before {
@@ -215,7 +215,7 @@
       border: 1px solid rgba(255, 240, 224, .28);
       background: radial-gradient(circle at 32% 28%, var(--wax-light), var(--wax) 65%, #4d222f);
       box-shadow: 0 10px 24px rgba(0, 0, 0, .35), inset 0 1px 4px rgba(255, 255, 255, .22);
-      transition: transform .42s var(--ease), opacity .3s ease;
+      transition: transform .7s cubic-bezier(.22,1,.36,1), opacity .55s ease .15s;
     }
 
     .seal svg {
@@ -256,6 +256,19 @@
     @keyframes pulse {
       0%, 100% { opacity: .5; }
       50% { opacity: 1; }
+    }
+
+
+    /* Entrance: the envelope settles in before anyone is asked to tap */
+    .intro .envelope-stage{opacity:0;transform:translateY(16px) scale(.985);animation:stageIn 1.4s cubic-bezier(.22,1,.36,1) .2s forwards;}
+    @keyframes stageIn{to{opacity:1;transform:none;}}
+    .intro .tap-hint{opacity:0;animation:hintIn .9s ease 1.6s forwards, pulseSoft 3s ease-in-out 2.6s infinite;}
+    @keyframes hintIn{to{opacity:.85;}}
+    @keyframes pulseSoft{0%,100%{opacity:.55;}50%{opacity:.95;}}
+    .intro .wax-seal{animation:sealGlow 3.8s ease-in-out .8s infinite;}
+    @keyframes sealGlow{0%,100%{filter:brightness(1);}50%{filter:brightness(1.07);}}
+    @media (prefers-reduced-motion: reduce){
+      .intro .envelope-stage,.intro .tap-hint,.intro .wax-seal{animation:none;opacity:1;transform:none;}
     }
 
     /* Main Page */
@@ -652,63 +665,6 @@
       text-transform: uppercase;
     }
 
-    /* Music Button */
-    .music-control {
-      position: fixed;
-      z-index: 100;
-      right: 18px;
-      bottom: 18px;
-      width: 52px;
-      height: 52px;
-      display: grid;
-      place-items: center;
-      border: 1px solid rgba(201, 169, 124, .55);
-      border-radius: 50%;
-      background: rgba(31, 22, 33, .92);
-      backdrop-filter: blur(10px);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, .35);
-      cursor: pointer;
-      transition: transform .25s var(--ease), border-color .25s var(--ease);
-    }
-
-    .music-control:hover:not(:disabled) {
-      transform: scale(1.05);
-      border-color: var(--accent);
-    }
-
-    .music-control:disabled { opacity: .45; cursor: default; }
-
-    .music-icon {
-      width: 18px;
-      height: 18px;
-      fill: currentColor;
-    }
-
-    .equalizer {
-      display: none;
-      height: 16px;
-      align-items: center;
-      gap: 3px;
-    }
-
-    .equalizer i {
-      width: 2px;
-      height: 6px;
-      background: var(--accent);
-      border-radius: 2px;
-      animation: eq .65s ease-in-out infinite alternate;
-    }
-
-    .equalizer i:nth-child(2) { animation-delay: .2s; }
-    .equalizer i:nth-child(3) { animation-delay: .4s; }
-
-    .music-control.playing .equalizer { display: flex; }
-    .music-control.playing .music-icon { display: none; }
-
-    @keyframes eq {
-      from { height: 4px; }
-      to { height: 15px; }
-    }
 
     /* Lightbox */
     .lightbox {
@@ -1023,10 +979,11 @@
 
     .wax-seal{position:absolute;z-index:7;left:50%;top:47%;width:74px;height:74px;
       transform:translate(-50%,-50%) rotate(-4deg);display:grid;place-items:center;
-      transition:transform .45s var(--ease),opacity .35s ease;}
+      transition:transform .6s cubic-bezier(.22,1,.36,1),opacity .45s ease .18s;}
     .wax-seal .seal-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:none;}
     .wax-monogram{position:relative;z-index:2;font-family:Georgia,serif;font-size:30px;font-weight:600;line-height:1;
       transform:translateY(1px);color:#4a1c27;text-shadow:0 -1px 1px rgba(22,7,11,.9),0 1px .8px rgba(232,182,190,.42);opacity:.95;}
+    .envelope.pressing .wax-seal{transform:translate(-50%,-50%) rotate(-4deg) scale(.93);transition:transform .24s cubic-bezier(.4,0,1,1);}
     .envelope.opening .wax-seal{transform:translate(-50%,-50%) rotate(14deg) scale(1.35);opacity:0;}
 
     .letter-card{position:absolute;z-index:9;left:7%;right:7%;top:20%;bottom:24%;
@@ -1051,9 +1008,40 @@
     .photo-frame{box-shadow:0 0 0 1px rgba(197,167,123,.20),0 16px 36px rgba(0,0,0,.34);}
     .photo-frame img{filter:saturate(.94) contrast(1.03);color:transparent;font-size:0;}
     .photo-caption{letter-spacing:.01em;}
+
+    /* Ornament: slow drifting hearts, background layer only */
+    .ornament{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden;mix-blend-mode:screen;}
+    .ornament i{position:absolute;left:var(--x);bottom:-16vh;width:var(--s);height:var(--s);opacity:0;
+      will-change:transform,opacity;animation:drift var(--d) linear var(--delay) infinite;}
+    .ornament i svg{width:100%;height:100%;display:block;fill:url(#ornHeart);}
+    .ornament i.line svg{fill:none;stroke:url(#ornHeart);stroke-width:1.5;stroke-linejoin:round;}
+    .ornament i.soft svg{filter:blur(.4px);}
+    @keyframes drift{
+      0%{transform:translate3d(0,0,0) rotate(var(--r0));opacity:0}
+      10%{opacity:var(--o)}
+      50%{transform:translate3d(var(--sway),-58vh,0) rotate(var(--r1))}
+      90%{opacity:var(--o)}
+      100%{transform:translate3d(0,-120vh,0) rotate(var(--r0));opacity:0}
+    }
+    @keyframes driftDown{
+      0%{transform:translate3d(0,0,0) rotate(var(--r0));opacity:0}
+      10%{opacity:var(--o)}
+      50%{transform:translate3d(var(--sway),-30vh,0) rotate(var(--r1))}
+      90%{opacity:var(--o)}
+      100%{transform:translate3d(0,-4vh,0) rotate(var(--r0));opacity:0}
+    }
+    @media (prefers-reduced-motion: reduce){ .ornament{display:none;} }
   </style>
 </head>
 <body class="locked">
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+    <defs>
+      <linearGradient id="ornHeart" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#f0d3b6"/><stop offset="100%" stop-color="#c98a86"/>
+      </linearGradient>
+    </defs>
+  </svg>
+  <div class="ornament" id="ornament" aria-hidden="true"></div>
 
   <div class="intro" id="intro" aria-label="Sealed letter introduction">
     <div class="envelope-stage" id="envelopeStage">
@@ -1254,14 +1242,6 @@
     </section>
   </main>
 
-  <audio id="backgroundMusic" loop preload="metadata"></audio>
-
-  <button class="music-control" id="musicControl" type="button" aria-label="Play background music" aria-pressed="false" disabled>
-    <svg class="music-icon" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M8 5.5v13l11-6.5-11-6.5Z"/>
-    </svg>
-    <span class="equalizer" aria-hidden="true"><i></i><i></i><i></i></span>
-  </button>
 
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" aria-hidden="true">
     <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close photo viewer">&times;</button>
@@ -1286,7 +1266,6 @@
         "This isn't for a special occasion. It doesn't need one. I simply wanted you to have something that reminds you how deeply you are loved.",
         "If I could choose again, through every version of this life, I would still look for you."
       ],
-      song: "song.mp3",
       photos: [
         "photos/01.jpg",
         "photos/02.jpg",
@@ -1304,16 +1283,12 @@
     const intro = $("#intro");
     const envelope = $("#envelope");
     const page = $("#page");
-    const music = $("#backgroundMusic");
-    const musicControl = $("#musicControl");
     const lightbox = $("#lightbox");
     const lightboxImage = $("#lightboxImage");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let isOpened = false;
     let currentPhoto = 0;
-    let musicPlaying = false;
-    let fadeRaf = null;
     let previousFocus = null;
 
     function applyConfiguration() {
@@ -1331,8 +1306,6 @@
       $("#heroSender").textContent = CONFIG.sender;
       $("#letterSender").textContent = CONFIG.sender;
       $("#countdownLabel").textContent = CONFIG.countdownLabel;
-
-      music.src = CONFIG.song;
 
       $("#letterDate").textContent = new Intl.DateTimeFormat("en", {
         day: "numeric",
@@ -1397,66 +1370,50 @@
       $("#seconds").textContent = String(total % 60).padStart(2, "0");
     }
 
-    function updateMusicUI() {
-      musicControl.classList.toggle("playing", musicPlaying);
-      musicControl.setAttribute("aria-pressed", String(musicPlaying));
-      musicControl.setAttribute("aria-label", musicPlaying ? "Pause background music" : "Play background music");
-    }
-
-    function fadeVolume(to, ms) {
-      if (fadeRaf) cancelAnimationFrame(fadeRaf);
-      const from = music.volume;
-      const start = performance.now();
-      const step = (now) => {
-        const t = Math.min((now - start) / ms, 1);
-        music.volume = from + (to - from) * (1 - Math.pow(1 - t, 3));
-        if (t < 1) {
-          fadeRaf = requestAnimationFrame(step);
-        } else {
-          fadeRaf = null;
-          if (to === 0) {
-            music.pause();
-            musicPlaying = false;
-            updateMusicUI();
-          }
-        }
-      };
-      fadeRaf = requestAnimationFrame(step);
-    }
-
-    async function playMusic() {
-      if (!isOpened || musicPlaying) return;
-      try {
-        music.volume = 0.05;
-        await music.play();
-        musicPlaying = true;
-        updateMusicUI();
-        fadeVolume(0.32, 1200);
-      } catch {
-        musicPlaying = false;
-        updateMusicUI();
+    // Ornament: slow hearts drifting up, a few drifting down, behind everything
+    function plantHearts() {
+      const host = document.getElementById("ornament");
+      if (!host || reducedMotion) return;
+      const solid = '<svg viewBox="0 0 32 30"><path d="M16 29C16 29 1 20.4 1 10.6 1 5.4 5.1 2 9.3 2c2.9 0 5.3 1.5 6.7 3.7C17.4 3.5 19.8 2 22.7 2 26.9 2 31 5.4 31 10.6 31 20.4 16 29 16 29Z"/></svg>';
+      const up = 6, down = 3;
+      for (let i = 0; i < up + down; i++) {
+        const el = document.createElement("i");
+        const falling = i >= up;
+        const line = i % 3 !== 1;
+        const size = line ? 12 + Math.random() * 4 : 8 + Math.random() * 3;
+        el.className = line ? "line" : "soft";
+        el.style.setProperty("--s", size.toFixed(1) + "px");
+        const margin = Math.random() < 0.5 ? 2 + Math.random() * 12 : 86 + Math.random() * 12;
+        el.style.setProperty("--x", margin.toFixed(2) + "%");
+        el.style.setProperty("--o", (line ? 0.16 + Math.random() * 0.12 : 0.06 + Math.random() * 0.06).toFixed(3));
+        el.style.setProperty("--sway", (Math.random() * 54 - 27).toFixed(1) + "px");
+        el.style.setProperty("--r0", (Math.random() * 26 - 13).toFixed(1) + "deg");
+        el.style.setProperty("--r1", (Math.random() * 26 - 13).toFixed(1) + "deg");
+        el.style.setProperty("--d", (falling ? 34 + Math.random() * 16 : 30 + Math.random() * 18).toFixed(1) + "s");
+        el.style.setProperty("--delay", (-Math.random() * 44).toFixed(1) + "s");
+        if (falling) { el.style.animationName = "driftDown"; el.style.bottom = "auto"; el.style.top = "-16vh"; }
+        el.innerHTML = solid;
+        host.appendChild(el);
       }
-    }
-
-    function pauseMusic() {
-      if (!musicPlaying) return;
-      fadeVolume(0, 550);
     }
 
     function openLetter() {
       if (isOpened) return;
       isOpened = true;
-      envelope.classList.add("opening");
       const hint = document.querySelector(".tap-hint");
       if (hint) hint.style.display = "none";
       envelope.setAttribute("aria-label", "Letter opened");
-      music.load();
 
       const letterCard = document.getElementById("letterCard");
       const base = reducedMotion ? 0 : 1;
 
-      // 1. the letter rises out of the envelope
-      window.setTimeout(() => { letterCard.classList.add("rising"); }, 820 * base);
+      // 0. the seal gives first: it swells and lets go, and the envelope holds still for a beat
+      // 0. a short press-in on the wax before it gives, so the tap has weight
+      envelope.classList.add("pressing");
+      window.setTimeout(() => { envelope.classList.add("opening"); }, 280 * base);
+
+      // 1. the flap folds back, then the letter rises out of the envelope
+      window.setTimeout(() => { letterCard.classList.add("rising"); }, 1450 * base);
 
       // 2. it grows to fill the screen (FLIP, so the paper itself expands)
       window.setTimeout(() => {
@@ -1471,17 +1428,17 @@
         letterCard.style.transform = "none";
         envelope.classList.add("sinking");
         requestAnimationFrame(() => {
-          letterCard.style.transition = "left .95s cubic-bezier(.22,1,.36,1), top .95s cubic-bezier(.22,1,.36,1), width .95s cubic-bezier(.22,1,.36,1), height .95s cubic-bezier(.22,1,.36,1), opacity .6s ease, border-radius .6s ease";
+          letterCard.style.transition = "left 1.05s cubic-bezier(.22,1,.36,1), top 1.05s cubic-bezier(.22,1,.36,1), width 1.05s cubic-bezier(.22,1,.36,1), height 1.05s cubic-bezier(.22,1,.36,1), opacity .6s ease, border-radius .6s ease";
           letterCard.style.left = (0 - stage.left) + "px";
           letterCard.style.top = (0 - stage.top) + "px";
           letterCard.style.width = window.innerWidth + "px";
           letterCard.style.height = window.innerHeight + "px";
           letterCard.style.borderRadius = "0px";
         });
-      }, 1400 * base);
+      }, 2450 * base);
 
       // 3. her name appears inside the letter
-      window.setTimeout(() => { letterCard.classList.add("named"); }, 1900 * base);
+      window.setTimeout(() => { letterCard.classList.add("named"); }, 3300 * base);
 
       // 4. the paper dissolves and hands over to the page; the name never moves
       window.setTimeout(() => {
@@ -1489,13 +1446,11 @@
         document.body.classList.add("opened");
         page.classList.add("visible");
         document.body.classList.remove("locked");
-        musicControl.disabled = false;
         startReveals();
-        playMusic();
         letterCard.classList.add("gone");
-      }, 3400 * base);
+      }, 4900 * base);
 
-      window.setTimeout(() => { letterCard.style.display = "none"; }, 4300 * base);
+      window.setTimeout(() => { letterCard.style.display = "none"; }, 6900 * base);
     }
 
     function showPhoto(index) {
@@ -1525,17 +1480,6 @@
     }
 
     envelope.addEventListener("click", openLetter);
-
-    musicControl.addEventListener("click", () => {
-      if (!isOpened) return;
-      if (musicPlaying) pauseMusic();
-      else playMusic();
-    });
-
-    music.addEventListener("ended", () => {
-      musicPlaying = false;
-      updateMusicUI();
-    });
 
     document.querySelectorAll(".photo[data-photo] .photo-frame").forEach((btn, i) => {
       btn.addEventListener("click", () => openLightbox(i));
@@ -1567,7 +1511,7 @@
     }, { passive: true });
 
     applyConfiguration();
-    updateMusicUI();
+    plantHearts();
     updateCountdown();
     window.setInterval(updateCountdown, 1000);
   </script>
