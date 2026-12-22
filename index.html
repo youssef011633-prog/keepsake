@@ -993,6 +993,13 @@
       transition:opacity .55s ease,transform .9s cubic-bezier(.22,1,.36,1);will-change:transform,opacity;pointer-events:none;}
     .letter-card.rising{opacity:1;transform:translateY(-4%) scale(1);}
     .letter-card.gone{opacity:0;}
+    .letter-card.armed{cursor:pointer;z-index:20;pointer-events:auto;}
+    .envelope.sinking{pointer-events:none;}
+    .letter-card.armed .lsm-ring{animation:ringPulse 2.6s ease-in-out infinite;}
+    .letter-card.armed:focus-visible{outline:none;}
+    .letter-card.armed:focus-visible .lsm-ring{outline:2px solid rgba(201,169,124,.85);outline-offset:7px;border-radius:50%;}
+    @keyframes ringPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.07);}}
+    @media (prefers-reduced-motion: reduce){ .letter-card.armed .lsm-ring{animation:none;} }
     .letter-grain{position:absolute;inset:0;background-image:var(--grain);background-size:150px 150px;opacity:.14;mix-blend-mode:multiply;pointer-events:none;}
     .letter-inner{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
       padding:84px 9% 0;text-align:center;color:#3a2a26;}
@@ -1017,12 +1024,12 @@
     .photo-caption{letter-spacing:.01em;}
 
     /* Ornament: slow drifting hearts, background layer only */
-    .ornament{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden;mix-blend-mode:screen;}
+    .ornament{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden;contain:strict;}
     .ornament i{position:absolute;left:var(--x);bottom:-16vh;width:var(--s);height:var(--s);opacity:0;
       will-change:transform,opacity;animation:drift var(--d) linear var(--delay) infinite;}
     .ornament i svg{width:100%;height:100%;display:block;fill:url(#ornHeart);}
     .ornament i.line svg{fill:none;stroke:url(#ornHeart);stroke-width:1.5;stroke-linejoin:round;}
-    .ornament i.soft svg{filter:blur(.4px);}
+    .ornament i.soft svg{opacity:.85;}
     @keyframes drift{
       0%{transform:translate3d(0,0,0) rotate(var(--r0));opacity:0}
       10%{opacity:var(--o)}
@@ -1391,7 +1398,7 @@
       const host = document.getElementById("ornament");
       if (!host || reducedMotion) return;
       const solid = '<svg viewBox="0 0 32 30"><path d="M16 29C16 29 1 20.4 1 10.6 1 5.4 5.1 2 9.3 2c2.9 0 5.3 1.5 6.7 3.7C17.4 3.5 19.8 2 22.7 2 26.9 2 31 5.4 31 10.6 31 20.4 16 29 16 29Z"/></svg>';
-      const up = 6, down = 3;
+      const up = 4, down = 2;
       for (let i = 0; i < up + down; i++) {
         const el = document.createElement("i");
         const falling = i >= up;
@@ -1401,7 +1408,7 @@
         el.style.setProperty("--s", size.toFixed(1) + "px");
         const margin = Math.random() < 0.5 ? 2 + Math.random() * 12 : 86 + Math.random() * 12;
         el.style.setProperty("--x", margin.toFixed(2) + "%");
-        el.style.setProperty("--o", (line ? 0.16 + Math.random() * 0.12 : 0.06 + Math.random() * 0.06).toFixed(3));
+        el.style.setProperty("--o", (line ? 0.20 + Math.random() * 0.12 : 0.10 + Math.random() * 0.06).toFixed(3));
         el.style.setProperty("--sway", (Math.random() * 54 - 27).toFixed(1) + "px");
         el.style.setProperty("--r0", (Math.random() * 26 - 13).toFixed(1) + "deg");
         el.style.setProperty("--r1", (Math.random() * 26 - 13).toFixed(1) + "deg");
@@ -1456,17 +1463,76 @@
       // 3. her name appears inside the letter
       window.setTimeout(() => { letterCard.classList.add("named"); }, 3300 * base);
 
-      // 4. the paper dissolves and hands over to the page; the name never moves
+      // 4. the letter waits for the visitor. Nothing advances on a timer.
+      window.setTimeout(armLetterPress, 3750 * base);
+    }
+
+    let letterArmed = false;
+    let pageOpening = false;
+
+    function armLetterPress() {
+      const card = document.getElementById("letterCard");
+      if (!card || letterArmed) return;
+      letterArmed = true;
+      card.classList.add("armed");
+      card.setAttribute("role", "button");
+      card.setAttribute("tabindex", "0");
+      card.setAttribute("aria-label", "Open your letter");
+      card.setAttribute("aria-hidden", "false");
+      const cap = card.querySelector(".lsm-cap");
+      if (cap) cap.textContent = "Tap to open";
+      try { card.focus({ preventScroll: true }); } catch (e) {}
+      card.addEventListener("click", pressLetter);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+          e.preventDefault();
+          pressLetter();
+        }
+      });
+    }
+
+    function pressLetter() {
+      if (pageOpening) return;
+      pageOpening = true;
+      const card = document.getElementById("letterCard");
+      if (!card) return;
+      card.setAttribute("aria-label", "Letter opened");
+      envelope.style.transition = "opacity .35s ease";
+      envelope.style.opacity = "0";
+
+      const ring = card.querySelector(".lsm-ring");
+      const cr = card.getBoundingClientRect();
+      const rr = ring ? ring.getBoundingClientRect() : null;
+
+      if (rr && !reducedMotion) {
+        const dx = (rr.left + rr.width / 2) - (cr.left + cr.width / 2);
+        const dy = (rr.top + rr.height / 2) - (cr.top + cr.height / 2);
+        const scale = Math.max(0.09, rr.width / cr.width);
+        card.style.transformOrigin = "center center";
+        card.style.transition = "transform .72s cubic-bezier(.6,0,.25,1), opacity .3s ease .42s";
+        // the heart ring keeps its size while the paper folds into it
+        if (ring) {
+          ring.style.transition = "transform .72s cubic-bezier(.6,0,.25,1)";
+          ring.style.transform = "scale(" + (1 / scale) + ")";
+        }
+        requestAnimationFrame(() => {
+          card.style.transform = "translate(" + dx + "px, " + dy + "px) scale(" + scale + ")";
+          card.style.opacity = "0";
+        });
+      } else {
+        card.style.transition = "opacity .45s ease";
+        card.style.opacity = "0";
+      }
+
       window.setTimeout(() => {
         intro.classList.add("opened");
         document.body.classList.add("opened");
         page.classList.add("visible");
         document.body.classList.remove("locked");
         startReveals();
-        letterCard.classList.add("gone");
-      }, 4900 * base);
+      }, reducedMotion ? 0 : 560);
 
-      window.setTimeout(() => { letterCard.style.display = "none"; }, 6900 * base);
+      window.setTimeout(() => { card.style.display = "none"; }, reducedMotion ? 120 : 1150);
     }
 
     function showPhoto(index) {
