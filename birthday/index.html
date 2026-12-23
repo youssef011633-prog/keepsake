@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#241a16">
+<title>For Aline</title>
+<meta name="description" content="A birthday page: a wish, a year of moments and a letter. Made for one person.">
+<style>
+  :root{
+    --cream:#f7f0e4;
+    --cream-2:#efe3d2;
+    --ink:#2b2320;
+    --ink-soft:#5b4c44;
+    --terra:#b4553a;
+    --terra-deep:#8e3f2b;
+    --sage:#7c8a72;
+    --night:#241a16;
+    --night-2:#180f0c;
+    --serif: Georgia, "Noto Serif", "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  img{display:block;max-width:100%}
+
+  /* ---------- intro: the candle ---------- */
+  .intro{
+    position:fixed; inset:0; z-index:50;
+    background:radial-gradient(120% 90% at 50% 42%, var(--night) 0%, var(--night-2) 78%);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    transition:opacity .9s ease, visibility .9s ease;
+    padding:24px;
+  }
+  .intro.gone{opacity:0; visibility:hidden; pointer-events:none}
+  .intro-inner{display:flex;flex-direction:column;align-items:center;gap:min(7vh,44px)}
+
+  .candle-wrap{position:relative;display:flex;flex-direction:column;align-items:center;cursor:pointer;
+    -webkit-tap-highlight-color:transparent}
+  .glow{
+    position:absolute; left:50%; top:-96px; width:300px; height:300px; transform:translateX(-50%);
+    background:radial-gradient(circle, rgba(255,196,110,.34) 0%, rgba(255,160,70,.12) 34%, rgba(255,150,60,.04) 56%, rgba(255,150,60,0) 74%);
+    filter:blur(10px);
+    animation:breathe 4.6s ease-in-out infinite;
+  }
+  @keyframes breathe{0%,100%{opacity:.72;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.09)}}
+
+  .flame{
+    position:relative; width:26px; height:46px; margin-bottom:1px;
+    transform-origin:50% 100%;
+    animation:flicker 2.1s ease-in-out infinite;
+    filter:drop-shadow(0 0 12px rgba(255,170,70,.55));
+  }
+  .flame svg{display:block;width:100%;height:100%}
+  @keyframes flicker{
+    0%{transform:scale(1,1) skewX(0deg)}
+    22%{transform:scale(.96,1.05) skewX(-2.4deg)}
+    41%{transform:scale(1.03,.96) skewX(1.8deg)}
+    63%{transform:scale(.97,1.03) skewX(-1.2deg)}
+    82%{transform:scale(1.02,.99) skewX(2deg)}
+    100%{transform:scale(1,1) skewX(0deg)}
+  }
+  .flame.out{animation:none; transition:transform .42s cubic-bezier(.4,0,.6,1), opacity .42s ease;
+    transform:scale(.15,.05) translateY(6px); opacity:0}
+  .smoke{
+    position:absolute; left:50%; top:-4px; width:10px; height:10px; border-radius:50%;
+    background:rgba(228,214,199,.5); filter:blur(3px); opacity:0; transform:translateX(-50%);
+  }
+  .smoke.go{animation:smoke 1.5s ease-out forwards}
+  @keyframes smoke{
+    0%{opacity:.7; transform:translate(-50%,0) scale(.7)}
+    60%{opacity:.35; transform:translate(-50%,-46px) scale(1.5)}
+    100%{opacity:0; transform:translate(-50%,-84px) scale(2.1)}
+  }
+  .wick{width:3px;height:12px;border-radius:2px;background:#3a2b22;margin-bottom:-1px;position:relative;z-index:2}
+  .wax{
+    width:82px; height:136px; border-radius:4px 4px 3px 3px;
+    background:linear-gradient(180deg,#fbf1de 0%,#f0dfc4 34%,#e2cdaf 74%,#d3bb9b 100%);
+    box-shadow:inset -16px 0 22px rgba(120,90,60,.18), inset 12px 0 16px rgba(255,252,244,.55), 0 20px 44px rgba(0,0,0,.55);
+    position:relative;
+  }
+  .wax::before{
+    content:""; position:absolute; top:-7px; left:0; right:0; height:14px; border-radius:50%;
+    background:radial-gradient(ellipse at 50% 40%, #fffaf0 0%, #f2e2c8 60%, #ddc7a7 100%);
+  }
+  .wax::after{
+    content:""; position:absolute; left:11px; top:2px; width:10px; height:34px;
+    border-radius:0 0 50% 50% / 0 0 60% 60%;
+    background:linear-gradient(180deg, rgba(255,251,240,.95), rgba(240,226,203,.85));
+    box-shadow:0 2px 4px rgba(120,90,60,.12);
+  }
+  .plate{
+    width:126px;height:14px;border-radius:50%;margin-top:-2px;
+    background:radial-gradient(ellipse at 50% 30%, #4a3730 0%, #2a1e19 70%);
+    box-shadow:0 12px 26px rgba(0,0,0,.55);
+  }
+
+  .intro-name{
+    font-family:var(--serif); color:#f3e6d4; font-size:clamp(30px,9vw,40px); letter-spacing:.06em;
+    text-align:center; margin:0; font-weight:400;
+  }
+  .intro-line{
+    font-family:var(--serif); font-style:italic; color:#cbb49c; font-size:clamp(15px,4.6vw,19px);
+    text-align:center; margin:0;
+  }
+  .intro-hint{
+    font-family:var(--sans); font-size:11px; letter-spacing:.22em; text-transform:uppercase;
+    color:#8d7462; text-align:center; margin:0; animation:hint 2.8s ease-in-out infinite;
+  }
+  @keyframes hint{0%,100%{opacity:.45}50%{opacity:.95}}
+
+  /* ---------- page ---------- */
+  main{opacity:0; transform:translateY(14px); transition:opacity 1s ease .25s, transform 1s ease .25s}
+  body.open main{opacity:1; transform:none}
+
+  .wrap{width:100%; max-width:520px; margin:0 auto; padding:0 22px}
+
+  .hero{padding:clamp(56px,13vh,96px) 0 clamp(26px,5vh,40px); text-align:center}
+  .kicker{
+    font-family:var(--sans); font-size:10.5px; letter-spacing:.32em; text-transform:uppercase;
+    color:var(--terra); margin:0 0 18px;
+  }
+  .hero h1{
+    font-family:var(--serif); font-weight:400; color:var(--ink);
+    font-size:clamp(34px,10.5vw,46px); line-height:1.12; margin:0 0 16px; letter-spacing:.005em;
+  }
+  .hero h1 em{font-style:italic; color:var(--terra)}
+  .hero p{
+    font-size:15px; line-height:1.72; color:var(--ink-soft); margin:0 auto; max-width:34ch;
+  }
+  .rule{
+    width:46px;height:1px;background:var(--terra);opacity:.5;margin:26px auto 0;
+  }
+
+  /* moments strip */
+  .moments{padding:clamp(38px,7vh,60px) 0 0}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin:0 0 16px}
+  .sec-head h2{
+    font-family:var(--serif); font-weight:400; font-size:20px; margin:0; color:var(--ink); letter-spacing:.01em;
+  }
+  .sec-head span{
+    font-family:var(--sans); font-size:10px; letter-spacing:.26em; text-transform:uppercase; color:var(--sage);
+  }
+  .strip{
+    display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory;
+    -webkit-overflow-scrolling:touch; padding:2px 22px 16px; margin:0;
+    scroll-padding-left:22px; scrollbar-width:none;
+  }
+  .strip::-webkit-scrollbar{display:none}
+  .card{
+    margin:0; flex:0 0 74%; scroll-snap-align:start; background:#fff;
+    border-radius:3px; padding:9px 9px 0; box-shadow:0 10px 26px rgba(60,40,28,.13);
+    transform:rotate(var(--tilt,0deg));
+  }
+  .card img{width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:2px; background:var(--cream-2)}
+  .card figcaption{
+    font-family:var(--serif); font-style:italic; font-size:13.5px; color:var(--ink-soft);
+    padding:10px 4px 12px; text-align:center;
+  }
+  .strip .card{opacity:0; transform:translateY(16px) rotate(var(--tilt,0deg)); animation:cardIn .8s cubic-bezier(.2,.7,.2,1) forwards}
+  .strip .card:nth-child(1){animation-delay:.05s}
+  .strip .card:nth-child(2){animation-delay:.13s}
+  .strip .card:nth-child(3){animation-delay:.21s}
+  .strip .card:nth-child(4){animation-delay:.29s}
+  .strip .card:nth-child(5){animation-delay:.37s}
+  @keyframes cardIn{to{opacity:1;transform:translateY(0) rotate(var(--tilt,0deg))}}
+  .strip-note{
+    font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:#a4958a; text-align:center;
+    margin:6px 0 0;
+  }
+
+  /* letter */
+  .letter-sec{padding:clamp(46px,8vh,72px) 0 0}
+  .letter{
+    position:relative; background:var(--cream-2); border-radius:2px;
+    padding:30px 24px 26px; box-shadow:0 14px 34px rgba(60,40,28,.12);
+  }
+  .letter::before{
+    content:""; position:absolute; left:50%; top:0; width:38px; height:2px; transform:translateX(-50%);
+    background:var(--terra); opacity:.8;
+  }
+  .letter p{
+    font-family:var(--serif); font-size:16.5px; line-height:1.82; color:#3a2f29; margin:0 0 15px;
+  }
+  .letter p:last-child{margin-bottom:0}
+  .sign{
+    font-family:var(--serif); font-style:italic; font-size:17px; color:var(--terra-deep);
+    margin-top:20px; text-align:right;
+  }
+
+  /* numbers / wish */
+  .wish{padding:clamp(44px,8vh,70px) 0 0; text-align:center}
+  .wish-line{
+    font-family:var(--serif); font-size:clamp(20px,6vw,26px); line-height:1.5; color:var(--ink);
+    margin:0 auto; max-width:24ch;
+  }
+  .wish-line em{font-style:italic;color:var(--terra)}
+  .wish-sub{font-size:13.5px; color:var(--ink-soft); line-height:1.7; margin:16px auto 0; max-width:32ch}
+
+  /* end */
+  .end{padding:clamp(52px,9vh,84px) 0 clamp(40px,7vh,64px); text-align:center}
+  .end .one{
+    font-family:var(--serif); font-size:clamp(19px,5.6vw,23px); color:var(--ink); margin:0 0 8px;
+  }
+  .end .dm{
+    display:inline-block; margin-top:18px; font-family:var(--sans); font-size:11px;
+    letter-spacing:.3em; text-transform:uppercase; color:var(--terra);
+    border:1px solid rgba(180,85,58,.45); border-radius:2px; padding:11px 18px;
+  }
+  .end .fine{
+    font-size:10.5px; color:#a4958a; letter-spacing:.22em; text-transform:uppercase; margin:24px 0 0;
+  }
+
+  html.js .reveal{opacity:0; transform:translateY(18px); transition:opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1)}
+  html.js .reveal.in{opacity:1; transform:none}
+  html.js .reveal.d1{transition-delay:.08s}
+  html.js .reveal.d2{transition-delay:.16s}
+  html.js .reveal.d3{transition-delay:.24s}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important}
+    html.js .reveal{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="intro" id="intro">
+  <div class="intro-inner">
+    <p class="intro-name">Aline.</p>
+    <div class="candle-wrap" id="candle" role="button" tabindex="0" aria-label="Blow out the candle">
+      <div class="glow" id="glow"></div>
+      <div class="flame" id="flame">
+        <svg viewBox="0 0 26 46" aria-hidden="true">
+          <defs>
+            <radialGradient id="fg" cx="50%" cy="74%" r="62%">
+              <stop offset="0%" stop-color="#fffdf2"/>
+              <stop offset="30%" stop-color="#ffdf9a"/>
+              <stop offset="64%" stop-color="#ffa33c"/>
+              <stop offset="88%" stop-color="#ff7d1f" stop-opacity=".55"/>
+              <stop offset="100%" stop-color="#ff6a12" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <path d="M13 1 C 18.5 11, 23 18, 23 27 C 23 37, 18.6 45, 13 45 C 7.4 45, 3 37, 3 27 C 3 18, 7.5 11, 13 1 Z" fill="url(#fg)"/>
+          <ellipse cx="13" cy="33" rx="3.6" ry="7" fill="#fffdf0" opacity=".9"/>
+        </svg>
+      </div>
+      <div class="smoke" id="smoke"></div>
+      <div class="wick"></div>
+      <div class="wax"></div>
+      <div class="plate"></div>
+    </div>
+    <p class="intro-line">Make a wish.</p>
+    <p class="intro-hint" id="hint">tap the flame</p>
+  </div>
+</div>
+
+<main>
+  <div class="wrap">
+    <header class="hero">
+      <p class="kicker reveal">Happy birthday</p>
+      <h1 class="reveal d1">Twenty-seven,<br>and <em>still</em> the best<br>part of my year.</h1>
+      <p class="reveal d2">I could not let today go by with a message that disappears in a chat. So I made you a page instead. It stays up, and it stays yours.</p>
+      <div class="rule reveal d3"></div>
+    </header>
+  </div>
+
+  <section class="moments">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2>Your year</h2>
+        <span>five frames</span>
+      </div>
+    </div>
+    <div class="strip" id="strip">
+      <figure class="card" style="--tilt:-1.1deg">
+        <img src="photos/web_07.jpg" alt="Blue flowers in a vase">
+        <figcaption>your flowers phase</figcaption>
+      </figure>
+      <figure class="card" style="--tilt:.8deg">
+        <img src="photos/web_02.jpg" alt="Two people walking on a street">
+        <figcaption>the walk back from town</figcaption>
+      </figure>
+      <figure class="card" style="--tilt:-.6deg">
+        <img src="photos/web_01.jpg" alt="Two people at sunset above the clouds">
+        <figcaption>that sunset</figcaption>
+      </figure>
+      <figure class="card" style="--tilt:1deg">
+        <img src="photos/web_08.jpg" alt="Turquoise sea">
+        <figcaption>the sea you keep talking about</figcaption>
+      </figure>
+      <figure class="card" style="--tilt:-.9deg">
+        <img src="photos/web_04.jpg" alt="City at dusk">
+        <figcaption>the evening we stayed too long</figcaption>
+      </figure>
+    </div>
+    <p class="strip-note">swipe</p>
+  </section>
+
+  <div class="wrap">
+    <section class="letter-sec">
+      <div class="letter reveal">
+        <p>Aline, I keep thinking about the year you had. You moved, you started over, and you still found the time to call me on my worst day.</p>
+        <p>This page is small next to that. But it is yours, it does not scroll away, and it will still be here next year.</p>
+        <p class="sign">Happy birthday.<br>— Kevin</p>
+      </div>
+    </section>
+
+    <section class="wish">
+      <p class="wish-line reveal">One wish, <em>properly made</em>, for the year ahead.</p>
+      <p class="wish-sub reveal d1">Not the one you blew out just now. The other one, the one you do not say out loud. I hope it lands.</p>
+    </section>
+
+    <footer class="end">
+      <p class="one reveal">One page. Made for one person.</p>
+      <p class="wish-sub reveal d1" style="margin-top:10px">If you want one made for someone, my DMs are open.</p>
+      <div class="reveal d2"><span class="dm">DM me PAGE</span></div>
+      <p class="fine">Keepsake Pages</p>
+    </footer>
+  </div>
+</main>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var intro = document.getElementById('intro');
+  var candle = document.getElementById('candle');
+  var flame = document.getElementById('flame');
+  var smoke = document.getElementById('smoke');
+  var glow = document.getElementById('glow');
+  var hint = document.getElementById('hint');
+  var done = false;
+
+  function open(){
+    if(done) return; done = true;
+    flame.classList.add('out');
+    smoke.classList.add('go');
+    glow.style.transition = 'opacity .6s ease';
+    glow.style.opacity = '0';
+    hint.style.transition = 'opacity .3s ease';
+    hint.style.opacity = '0';
+    document.body.classList.add('open');
+    setTimeout(function(){ intro.classList.add('gone'); }, 620);
+    setTimeout(function(){
+      document.documentElement.style.background = '#f7f0e4';
+    }, 400);
+  }
+  candle.addEventListener('click', open);
+  candle.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(); } });
+  intro.addEventListener('click', function(e){ if(e.target === intro || e.target.classList.contains('intro-inner')) open(); });
+
+  // reveal on scroll
+  var els = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, {rootMargin:'0px 0px -8% 0px', threshold:0.12});
+    els.forEach(function(el){ io.observe(el); });
+  } else {
+    els.forEach(function(el){ el.classList.add('in'); });
+  }
+})();
+</script>
+</body>
+</html>
